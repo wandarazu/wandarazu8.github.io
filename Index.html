@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Форма обратной связи</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .open-form-btn {
+            background-color: #4a6ee0;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .open-form-btn:hover {
+            background-color: #3a5bc7;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #777;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            border-color: #4a6ee0;
+            outline: none;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .checkbox-group input {
+            width: auto;
+            margin-right: 10px;
+            margin-top: 4px;
+        }
+
+        .checkbox-group label {
+            margin-bottom: 0;
+            font-weight: normal;
+        }
+
+        .submit-btn {
+            background-color: #4a6ee0;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.3s;
+        }
+
+        .submit-btn:hover {
+            background-color: #3a5bc7;
+        }
+
+        .submit-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Мобильная адаптация */
+        @media (max-width: 768px) {
+            .modal-overlay {
+                padding: 10px;
+            }
+            
+            .modal-content {
+                max-height: 100vh;
+                overflow-y: auto;
+            }
+            
+            .modal-header {
+                padding: 15px;
+            }
+            
+            .modal-body {
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .modal-header {
+                padding: 12px;
+            }
+            
+            .modal-body {
+                padding: 12px;
+            }
+            
+            input, textarea {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Демонстрация формы обратной связи</h1>
+        <p>Нажмите на кнопку ниже, чтобы открыть форму обратной связи.</p>
+        <button class="open-form-btn" id="openFormBtn">Обратная связь</button>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Форма обратной связи</h2>
+                <button class="close-btn" id="closeBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="message" class="message"></div>
+                <form id="feedbackForm">
+                    <div class="form-group">
+                        <label for="fullName">ФИО *</label>
+                        <input type="text" id="fullName" name="fullName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Телефон</label>
+                        <input type="tel" id="phone" name="phone">
+                    </div>
+                    <div class="form-group">
+                        <label for="organization">Организация</label>
+                        <input type="text" id="organization" name="organization">
+                    </div>
+                    <div class="form-group">
+                        <label for="messageText">Сообщение *</label>
+                        <textarea id="messageText" name="messageText" required></textarea>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="privacyPolicy" name="privacyPolicy" required>
+                        <label for="privacyPolicy">Согласен с политикой обработки персональных данных *</label>
+                    </div>
+                    <button type="submit" class="submit-btn" id="submitBtn">Отправить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Элементы DOM
+        const openFormBtn = document.getElementById('openFormBtn');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const closeBtn = document.getElementById('closeBtn');
+        const feedbackForm = document.getElementById('feedbackForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const messageDiv = document.getElementById('message');
+        
+        // Ключ для сохранения данных в LocalStorage
+        const STORAGE_KEY = 'feedbackFormData';
+        
+        // URL для отправки формы
+        const FORM_SUBMIT_URL = 'https://formcarry.com/s/JnZQyMhE8Q5';
+        
+        // Открытие модального окна
+        openFormBtn.addEventListener('click', openModal);
+        
+        // Закрытие модального окна
+        closeBtn.addEventListener('click', closeModal);
+        
+        // Обработчик отправки формы
+        feedbackForm.addEventListener('submit', handleFormSubmit);
+        
+        // Обработчик изменения полей формы для сохранения в LocalStorage
+        feedbackForm.addEventListener('input', debounce(saveFormData, 500));
+        
+        // Обработчик события popstate (кнопка "Назад" в браузере)
+        window.addEventListener('popstate', function(event) {
+            if (modalOverlay.style.display === 'flex') {
+                closeModal();
+            }
+        });
+        
+        // Функция открытия модального окна
+        function openModal() {
+            modalOverlay.style.display = 'flex';
+            // Изменяем URL с помощью History API
+            history.pushState({ modalOpen: true }, '', '#feedback');
+            // Восстанавливаем сохраненные данные
+            restoreFormData();
+        }
+        
+        // Функция закрытия модального окна
+        function closeModal() {
+            modalOverlay.style.display = 'none';
+            // Возвращаем исходный URL
+            if (history.state && history.state.modalOpen) {
+                history.back();
+            }
+        }
+        
+        // Функция сохранения данных формы в LocalStorage
+        function saveFormData() {
+            const formData = {
+                fullName: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                organization: document.getElementById('organization').value,
+                messageText: document.getElementById('messageText').value,
+                privacyPolicy: document.getElementById('privacyPolicy').checked
+            };
+            
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(formData));
+        }
+        
+        // Функция восстановления данных формы из LocalStorage
+        function restoreFormData() {
+            const savedData = localStorage.getItem(STORAGE_KEY);
+            
+            if (savedData) {
+                const formData = JSON.parse(savedData);
+                
+                document.getElementById('fullName').value = formData.fullName || '';
+                document.getElementById('email').value = formData.email || '';
+                document.getElementById('phone').value = formData.phone || '';
+                document.getElementById('organization').value = formData.organization || '';
+                document.getElementById('messageText').value = formData.messageText || '';
+                document.getElementById('privacyPolicy').checked = formData.privacyPolicy || false;
+            }
+        }
+        
+        // Функция обработки отправки формы
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            // Показываем индикатор загрузки
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Отправка...';
+            
+            // Собираем данные формы
+            const formData = new FormData(feedbackForm);
+            
+            // Отправляем данные с помощью fetch
+            fetch(FORM_SUBMIT_URL, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Ошибка сети');
+                }
+                return response.json();
+            })
+            .then(data => {
+                // Показываем сообщение об успехе
+                showMessage('Сообщение успешно отправлено!', 'success');
+                // Очищаем форму
+                feedbackForm.reset();
+                // Очищаем данные в LocalStorage
+                localStorage.removeItem(STORAGE_KEY);
+            })
+            .catch(error => {
+                // Показываем сообщение об ошибке
+                showMessage('Произошла ошибка при отправке. Пожалуйста, попробуйте еще раз.', 'error');
+                console.error('Ошибка:', error);
+            })
+            .finally(() => {
+                // Возвращаем кнопку в исходное состояние
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Отправить';
+            });
+        }
+        
+        // Функция отображения сообщений
+        function showMessage(text, type) {
+            messageDiv.textContent = text;
+            messageDiv.className = 'message ' + type;
+            messageDiv.style.display = 'block';
+            
+            // Автоматически скрываем сообщение через 5 секунд
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Функция debounce для оптимизации сохранения в LocalStorage
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+        
+        // Закрытие модального окна при клике вне его области
+        modalOverlay.addEventListener('click', function(event) {
+            if (event.target === modalOverlay) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
